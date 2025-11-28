@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Package, Camera, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Package, Camera, Loader2, Sparkles, XCircle } from 'lucide-react';
 import { YarnItem, Language } from '../types';
 import { translations } from '../translations';
 import { analyzeYarnFromImage } from '../services/geminiService';
@@ -7,12 +7,24 @@ import { analyzeYarnFromImage } from '../services/geminiService';
 interface YarnInputProps {
   inventory: YarnItem[];
   setInventory: React.Dispatch<React.SetStateAction<YarnItem[]>>;
+  userPreferences: string;
+  setUserPreferences: React.Dispatch<React.SetStateAction<string>>;
   onNext: () => void;
+  onCancel: () => void;
   isLoading: boolean;
   language: Language;
 }
 
-export const YarnInput: React.FC<YarnInputProps> = ({ inventory, setInventory, onNext, isLoading, language }) => {
+export const YarnInput: React.FC<YarnInputProps> = ({ 
+  inventory, 
+  setInventory, 
+  userPreferences,
+  setUserPreferences,
+  onNext, 
+  onCancel,
+  isLoading, 
+  language 
+}) => {
   const t = translations[language];
   
   const [color, setColor] = useState('');
@@ -193,7 +205,7 @@ export const YarnInput: React.FC<YarnInputProps> = ({ inventory, setInventory, o
                 <p>{t.emptyInventory}</p>
               </div>
             ) : (
-              <ul className="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+              <ul className="space-y-3 max-h-[300px] overflow-y-auto pr-2 mb-4">
                 {inventory.map((item) => (
                   <li key={item.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100 group">
                     <div>
@@ -211,26 +223,51 @@ export const YarnInput: React.FC<YarnInputProps> = ({ inventory, setInventory, o
                 ))}
               </ul>
             )}
+
+            {/* User Preferences Section - Show only if inventory has items */}
+            {inventory.length > 0 && (
+                <div className="mt-auto pt-4 border-t border-slate-100">
+                    <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-amber-500" />
+                        {t.preferencesLabel}
+                    </label>
+                    <textarea 
+                        value={userPreferences}
+                        onChange={(e) => setUserPreferences(e.target.value)}
+                        placeholder={t.preferencesPlaceholder}
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none transition resize-none h-20 bg-slate-50"
+                    />
+                </div>
+            )}
           </div>
 
-          <div className="mt-6">
-            <button
-              onClick={onNext}
-              disabled={inventory.length === 0 || isLoading}
-              className="w-full bg-amber-600 text-white py-3 rounded-xl hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-xl transition-all font-bold text-lg flex justify-center items-center gap-2"
-            >
-              {isLoading ? (
+          <div className="mt-6 flex gap-3">
+            {isLoading ? (
                 <>
-                  <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  {t.thinking}
+                  <button
+                    disabled
+                    className="flex-grow bg-amber-600/80 text-white py-3 rounded-xl cursor-not-allowed shadow-none font-bold text-lg flex justify-center items-center gap-2 transition-all"
+                  >
+                    <Loader2 className="animate-spin h-5 w-5 text-white" />
+                    {t.thinking}
+                  </button>
+                  <button
+                    onClick={onCancel}
+                    className="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-4 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
+                    title={t.cancel}
+                  >
+                    <XCircle className="w-5 h-5" />
+                  </button>
                 </>
-              ) : (
-                t.findPatterns
-              )}
-            </button>
+            ) : (
+                <button
+                    onClick={onNext}
+                    disabled={inventory.length === 0}
+                    className="w-full bg-amber-600 text-white py-3 rounded-xl hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-xl transition-all font-bold text-lg flex justify-center items-center gap-2"
+                >
+                    {t.findPatterns}
+                </button>
+            )}
           </div>
         </div>
       </div>

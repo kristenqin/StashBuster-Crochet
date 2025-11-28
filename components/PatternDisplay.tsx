@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Image as ImageIcon, Globe } from 'lucide-react';
+import { ArrowLeft, Image as ImageIcon, Globe, Search } from 'lucide-react';
 import { ProjectSuggestion, YarnItem, Language } from '../types';
 import { generateProjectImage } from '../services/geminiService';
 import { translations } from '../translations';
@@ -43,6 +43,11 @@ export const PatternDisplay: React.FC<PatternDisplayProps> = ({ project, invento
     window.open(`https://www.google.com/search?q=${query}&tbm=isch`, '_blank'); // tbm=isch for Image Search
   };
 
+  const handleXiaohongshuSearch = () => {
+    const query = encodeURIComponent(project.searchKeywords);
+    window.open(`https://www.xiaohongshu.com/search_result?keyword=${query}`, '_blank');
+  };
+
   return (
     <div className="max-w-4xl mx-auto p-4 animate-in fade-in zoom-in-95 duration-500">
       <button 
@@ -57,18 +62,28 @@ export const PatternDisplay: React.FC<PatternDisplayProps> = ({ project, invento
         <h1 className="text-3xl font-extrabold text-slate-800 mb-2">{project.title}</h1>
         <p className="text-slate-600 mb-4">{project.description}</p>
         
-        <div className="bg-amber-50 border border-amber-100 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-amber-50 border border-amber-100 rounded-lg p-4 flex flex-col gap-4">
             <div>
                 <p className="text-xs font-bold text-amber-800 uppercase mb-1">{t.searchQuery}</p>
-                <code className="text-sm text-amber-900 font-mono break-all select-all">{project.searchKeywords}</code>
+                <code className="text-sm text-amber-900 font-mono break-all select-all block">{project.searchKeywords}</code>
             </div>
-            <button 
-                onClick={handleGoogleSearch}
-                className="flex-shrink-0 bg-white border border-amber-200 text-amber-700 hover:bg-amber-50 px-5 py-2.5 rounded-lg font-bold flex items-center gap-2 transition shadow-sm"
-            >
-                <Globe className="w-4 h-4" />
-                {t.openInGoogle}
-            </button>
+            
+            <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-amber-100/50">
+                <button 
+                    onClick={handleXiaohongshuSearch}
+                    className="flex-shrink-0 bg-red-500 hover:bg-red-600 text-white px-5 py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 transition shadow-sm"
+                >
+                    <Search className="w-4 h-4" />
+                    {t.openInXiaohongshu}
+                </button>
+                <button 
+                    onClick={handleGoogleSearch}
+                    className="flex-shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-5 py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 transition shadow-sm"
+                >
+                    <Globe className="w-4 h-4" />
+                    {t.openInGoogle}
+                </button>
+            </div>
         </div>
       </div>
 

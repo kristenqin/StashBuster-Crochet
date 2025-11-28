@@ -5,7 +5,11 @@ const apiKey = process.env.API_KEY || '';
 const ai = new GoogleGenAI({ apiKey });
 
 // 1. Suggest Projects & Generate Keywords
-export const generateProjectSuggestions = async (inventory: YarnItem[], language: Language): Promise<ProjectSuggestion[]> => {
+export const generateProjectSuggestions = async (
+  inventory: YarnItem[], 
+  userPreferences: string,
+  language: Language
+): Promise<ProjectSuggestion[]> => {
   if (inventory.length === 0) return [];
 
   const inventoryDescription = inventory.map(y => 
@@ -16,11 +20,16 @@ export const generateProjectSuggestions = async (inventory: YarnItem[], language
     ? "IMPORTANT: Respond in Simplified Chinese (Mandarin) for title/description/reason. However, the 'searchKeywords' field should be a mix of English and Chinese keywords to get the best global search results, or pure Chinese if the term is very specific to Chinese crochet community (e.g. '图解')." 
     : "Respond in English.";
 
+  const userPrefText = userPreferences 
+    ? `USER PREFERENCE: The user specifically wants to make: "${userPreferences}". Please prioritize ideas that match this preference. If the preference is impossible with the given yarn (e.g. "blanket" with 10g yarn), suggest a smaller alternative in the same spirit.`
+    : `USER PREFERENCE: None. Suggest a diverse range of 5 distinct types of crochet projects suitable for these materials.`;
+
   const prompt = `
     I have the following yarn stash:
     ${inventoryDescription}
 
-    Please suggest 5 distinct types of crochet projects that are perfect for this specific yarn.
+    ${userPrefText}
+    
     Do NOT write a pattern. Instead, recommend WHAT to make (e.g., "Market Bag", "Lace Shawl").
     
     For each suggestion, provide highly optimized **Search Keywords** that I can use to find existing patterns online.
@@ -43,7 +52,7 @@ export const generateProjectSuggestions = async (inventory: YarnItem[], language
           items: { type: Type.STRING },
           description: "List of yarn IDs from the inventory used in this project"
         },
-        reason: { type: Type.STRING, description: "Why is this a good match for the specific yarn?" },
+        reason: { type: Type.STRING, description: "Why is this a good match for the specific yarn and user preference?" },
         searchKeywords: { type: Type.STRING, description: "Optimized search query string to find patterns online" }
       },
       required: ['title', 'description', 'difficulty', 'estimatedTime', 'yarnsUsed', 'reason', 'searchKeywords']
@@ -82,17 +91,17 @@ export const generateProjectImage = async (project: ProjectSuggestion, inventory
   const usedYarns = inventory.filter(y => project.yarnsUsed.includes(y.id));
   const yarnDesc = usedYarns.map(y => `${y.color} ${y.material} yarn`).join(' and ');
 
+  // Simplified prompt to avoid complexity errors and focus on the object
   const prompt = `
-    A professional, high-quality product photography shot of a finished crochet item: "${project.title}".
-    The item is made using specific materials: ${yarnDesc}.
-    Visual Description: ${project.description}.
-    Style: Minimalist, bright, natural lighting, pinterest style, high resolution.
-    Focus on the texture of the crochet stitches.
+    Product photography of a finished crochet item: ${project.title}.
+    Materials used: ${yarnDesc}.
+    Appearance: ${project.description}.
+    Style: Professional studio lighting, isolated subject, high resolution.
   `;
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-image', // Use flash-image as requested for broad access
+      model: 'gemini-2.5-flash-image', 
       contents: {
         parts: [
           { text: prompt }
@@ -100,7 +109,7 @@ export const generateProjectImage = async (project: ProjectSuggestion, inventory
       },
       config: {
         imageConfig: {
-          aspectRatio: "1:1", // Square for general display
+          aspectRatio: "1:1", 
         }
       }
     });

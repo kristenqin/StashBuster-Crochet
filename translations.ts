@@ -28,6 +28,9 @@ export const translations = {
     emptyInventory: "No yarn added yet.",
     findPatterns: "Inspire Me",
     thinking: "Brainstorming...",
+    cancel: "Cancel",
+    preferencesLabel: "Any specific ideas? (Optional)",
+    preferencesPlaceholder: "e.g., I want to make a bucket hat, or something for a baby...",
     
     // ProjectList
     backToStash: "Edit Inventory",
@@ -45,7 +48,8 @@ export const translations = {
     backToSuggestions: "Back to Ideas",
     generatingImage: "Generating product visualization...",
     visualPreview: "Product Preview",
-    openInGoogle: "Find Patterns on Google",
+    openInGoogle: "Google Images",
+    openInXiaohongshu: "Search on Xiaohongshu",
     searchQuery: "Keyword for manual search:",
     noResults: "Could not generate image.",
     tips: "Pro Tip: Use the keywords above to find the exact pattern on Google or Pinterest.",
@@ -88,6 +92,9 @@ export const translations = {
     emptyInventory: "还没有添加毛线",
     findPatterns: "寻找灵感",
     thinking: "正在构思方案...",
+    cancel: "取消",
+    preferencesLabel: "你有什么想做的吗？(选填)",
+    preferencesPlaceholder: "例如：我想钩个帽子，或者送给男朋友的礼物...",
 
     // ProjectList
     backToStash: "修改库存",
@@ -105,7 +112,8 @@ export const translations = {
     backToSuggestions: "返回灵感列表",
     generatingImage: "正在生成成品效果图...",
     visualPreview: "成品效果预览",
-    openInGoogle: "去 Google 搜图解",
+    openInGoogle: "Google 搜图解",
+    openInXiaohongshu: "去小红书搜图解",
     searchQuery: "搜索关键词（可复制用于搜索）：",
     noResults: "无法生成图片。",
     tips: "提示：这是一张 AI 基于你的线材生成的“想象图”。如果喜欢这个款式，请复制上方的关键词去小红书或 Google 搜索图解。",

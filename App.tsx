@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { YarnInput } from './components/YarnInput';
 import { ProjectList } from './components/ProjectList';
 import { PatternDisplay } from './components/PatternDisplay';
@@ -10,24 +10,50 @@ import { translations } from './translations';
 const App: React.FC = () => {
   const [appState, setAppState] = useState<AppState>(AppState.INVENTORY);
   const [inventory, setInventory] = useState<YarnItem[]>([]);
+  const [userPreferences, setUserPreferences] = useState<string>('');
   const [suggestions, setSuggestions] = useState<ProjectSuggestion[]>([]);
   const [selectedProject, setSelectedProject] = useState<ProjectSuggestion | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [language, setLanguage] = useState<Language>('zh'); 
+  
+  // Track the current request ID to handle cancellation
+  const requestIdRef = useRef<number>(0);
 
   const t = translations[language];
 
   const handleGenerateSuggestions = async () => {
+    const currentRequestId = Date.now();
+    requestIdRef.current = currentRequestId;
     setIsLoading(true);
+
     try {
-      const results = await generateProjectSuggestions(inventory, language);
+      const results = await generateProjectSuggestions(inventory, userPreferences, language);
+      
+      // If the request ID has changed (cancelled), ignore the result
+      if (requestIdRef.current !== currentRequestId) {
+        return;
+      }
+
       setSuggestions(results);
       setAppState(AppState.SUGGESTIONS);
     } catch (error) {
-      alert(language === 'zh' ? "生成建议时出错了，请重试。" : "Something went wrong while thinking of ideas. Please try again.");
+       // If cancelled, don't show error
+       if (requestIdRef.current !== currentRequestId) {
+         return;
+       }
+       alert(language === 'zh' ? "生成建议时出错了，请重试。" : "Something went wrong while thinking of ideas. Please try again.");
     } finally {
-      setIsLoading(false);
+      // Only turn off loading if this is still the active request
+      if (requestIdRef.current === currentRequestId) {
+        setIsLoading(false);
+      }
     }
+  };
+
+  const handleCancelGeneration = () => {
+    // Invalidate the current request
+    requestIdRef.current = 0;
+    setIsLoading(false);
   };
 
   const handleSelectProject = (project: ProjectSuggestion) => {
@@ -39,6 +65,7 @@ const App: React.FC = () => {
     setAppState(AppState.INVENTORY);
     setSuggestions([]);
     setSelectedProject(null);
+    // We optionally keep inventory and preferences
   }
 
   const toggleLanguage = () => {
@@ -84,7 +111,10 @@ const App: React.FC = () => {
           <YarnInput 
             inventory={inventory} 
             setInventory={setInventory} 
+            userPreferences={userPreferences}
+            setUserPreferences={setUserPreferences}
             onNext={handleGenerateSuggestions}
+            onCancel={handleCancelGeneration}
             isLoading={isLoading}
             language={language}
           />
