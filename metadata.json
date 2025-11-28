@@ -1,0 +1,5 @@
+{
+  "name": "StashBuster Crochet AI",
+  "description": "An AI-powered crochet assistant that suggests projects and generates patterns based on your current yarn inventory, helping you use up your stash without buying new materials.",
+  "requestFramePermissions": []
+}
